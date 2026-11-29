@@ -1,7 +1,7 @@
 <div class="content-container" data-active-cat="all"
     data-ship-specs='{
         "kddx": {"code":"KDDX","title":"한국형 차기 구축함 (KDDX)","img":"images/ships/kddx.jpg","disp":"기준 6,500톤급 / 만재 8,000톤급","dim":"전장 155m × 전폭 18.8m","speed":"최대 30노트 (약 55km/h)","weapon":"한국형 수직발사체계(KVLS), 5인치 함포, 함대함·함대공 유도탄, 근접방어무기체계(CIWS-II)","feat":"국내 최초 통합마스트(I-MAST)와 국산 이지스급 전투체계를 탑재한 차세대 스마트 구축함으로 대공·대잠·대지 입체 작전을 수행합니다."},
-        "jeongjo": {"code":"DDG-II","title":"정조대왕급 이지스 구축함 (광개토-III Batch-II)","img":"images/ships/jeongjo.jpg","disp":"기준 8,200톤 / 만재 12,000톤","dim":"전장 170m × 전폭 21m","speed":"최대 30노트 (약 55km/h)","weapon":"Mk.41 VLS 48셀 + KVLS 16셀 + KVLS-II 24셀(총 88셀), SM-3·SM-6 요격미사일, 해성·천룡 유도탄","feat":"해상 기반 한국형 3축 체계의 핵심 전력으로, 탄도탄 탐지·추적뿐만 아니라 직접 요격(SM-3/SM-6) 능력을 갖춘 최신예 이지스 구축함입니다."},
+        "jeongjo": {"code":"DDG-II","title":"정조대왕급 이지스 구축함 (광개토-III Batch-II)","img":"images/ships/jeongjo.jpg","disp":"기준 8,200톤 / 만재 12,000톤","dim":"전장 170m × 전폭 21m","speed":"최대 30노트 (약 55km/h)","weapon":"Mk.41 VLS 48셀 + KVLS 16셀 + KVLS-II 24셀(총 88셀), SM-3·SM-6 요격미사일, 해성·천룡 유도탄","feat":"AN/SPY-1D(V) 레이더와 최신 이지스 전투체계를 탑재한 해상 기반 한국형 3축 체계의 핵심 전력으로, 탄도탄 탐지·추적뿐만 아니라 직접 요격(SM-3/SM-6) 능력을 갖추고 있습니다."},
         "sejong": {"code":"DDG-I","title":"세종대왕급 이지스 구축함 (광개토-III Batch-I)","img":"images/ships/sejong.jpg","disp":"기준 7,600톤 / 만재 10,600톤","dim":"전장 165.9m × 전폭 21.4m","speed":"최대 30노트 (약 55km/h)","weapon":"수직발사관(VLS) 총 128셀(SM-2, 현무-3 순항미사일, 홍상어), 해성 대함유도탄 16발, 5인치 함포","feat":"SPY-1D(V) 위상배열레이더로 약 1,000km 밖의 표적 1,000여 개를 동시 탐지·추적하며 기동함대의 대공방어 우산 역할을 수행합니다."},
         "yisunsin": {"code":"DDH-II","title":"충무공이순신급 구축함 (KDX-II)","img":"images/ships/yisunsin.jpg","disp":"기준 4,400톤 / 만재 5,520톤","dim":"전장 150m × 전폭 17.4m","speed":"최대 29노트 (약 54km/h)","weapon":"Mk.41 VLS 32셀 + KVLS 32셀, SM-2 함대공미사일, 해성 대함유도탄, 5인치 함포, 골키퍼 CIWS","feat":"대한민국 해군 최초의 스텔스 선형 적용 및 원해 작전 가능 구축함으로, 청해부대 소말리아 아덴만 파병의 주역입니다."},
         "chungnam": {"code":"FFG-III","title":"충남급 호위함 (울산급 Batch-III)","img":"images/ships/chungnam.jpg","disp":"기준 3,600톤 / 만재 4,300톤","dim":"전장 129m × 전폭 14.8m","speed":"최대 30노트 (약 55km/h)","weapon":"KVLS 16셀(해궁 함대공유도탄, 전술함대지유도탄, 홍상어), 5인치 함포, 대함유도탄","feat":"국내 기술로 개발한 4면 고정형 다기능 위상배열레이더(MFR)와 복합식(하이브리드) 추진체계를 탑재해 대공·대잠 능력이 획기적으로 향상되었습니다."},
@@ -395,7 +395,7 @@
                             <option value="chungnam">충남급 호위함 (FFG-III)</option>
                             <option value="yunyoungha">윤영하급 유도탄고속함 (PKG)</option>
                         </select>
-                        <div id="simRokSpec" style="margin-top:.55rem;font-size:.79rem;color:#3E444A;line-height:1.45;"><strong>무장·센서:</strong> SPY-1D(V) 레이더 · SM-3/SM-6 · 해성 대함유도탄 · CIWS</div>
+                        <div id="simRokSpec" style="margin-top:.55rem;font-size:.79rem;color:#3E444A;line-height:1.45;"><strong>무장·센서:</strong> AN/SPY-1D(V) 레이더 · SM-3/SM-6 · 해성 대함유도탄 · CIWS</div>
                     </div>
 
                     <div class="sim-box-nk">
@@ -443,7 +443,7 @@
     </div>
 
     <!-- [상세 제원 & 사진 팝업 모달창] -->
-    <div id="shipSpecModal" class="modal-backdrop" onclick="if(event.target===this)this.style.display='none'">
+    <div id="shipSpecModal" class="modal-backdrop" tabindex="-1" onmouseover="this.focus()" onkeydown="if(event.key==='Escape')this.style.display='none'" onclick="if(event.target===this)this.style.display='none'">
         <div class="modal-card">
             <div class="modal-header">
                 <div><span id="modalShipCode" class="modal-code-badge">DDG-II</span><strong id="modalShipTitle" style="font-size:1.08rem;">정조대왕급 구축함</strong></div>

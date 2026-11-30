@@ -1,63 +1,105 @@
-import urllib.request
-import urllib.parse
+import base64
 import json
 import re
-from html import unescape
-from datetime import datetime, timezone, timedelta
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+from datetime import datetime, timedelta, timezone
 
-# 네이버 뉴스 검색: '해군' 키워드 + 관련도순(sort=0)
-query = urllib.parse.quote("해군")
-url = f"https://search.naver.com/search.naver?where=news&query={query}&sort=0"
 
-req = urllib.request.Request(
-    url,
-    headers={
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-        "Accept-Language": "ko-KR,ko;q=0.9"
-    }
-)
+def resolve_article_url(rss_link: str, clean_title: str) -> str:
+    """Google News RSS 링크에서 실제 언론사 원문 URL을 추출하고, 실패 시 안전하게 네이버 해당 기사 검색으로 연결"""
+    fallback_url = f"https://search.naver.com/search.naver?where=news&query={urllib.parse.quote(clean_title)}&sort=0"
+    if not rss_link:
+        return fallback_url
 
-html = urllib.request.urlopen(req, timeout=15).read().decode("utf-8", errors="ignore")
+    # 1. Base64 토큰 디코딩으로 실제 언론사 URL 추출 시도
+    match = re.search(r"/articles/([A-Za-z0-9\-_]+)", rss_link)
+    if match:
+        token = match.group(1)
+        padded = token + "=" * ((4 - len(token) % 4) % 4)
+        try:
+            raw = base64.urlsafe_b64decode(padded.encode("ascii"))
+            urls = re.findall(r"https?://[^\x00-\x1f\x7f\"'<>\\\s]+", raw.decode("latin1", errors="ignore"))
+            for u in urls:
+                if "news.google.com" not in u and "google.com" not in u and "gstatic.com" not in u:
+                    return u
+        except Exception:
+            pass
 
-kst = timezone(timedelta(hours=9))
-today_str = datetime.now(kst).strftime("%Y.%m.%d")
+    # 2. HTTP 리다이렉트 추적 시도
+    try:
+        req = urllib.request.Request(
+            rss_link,
+            headers={
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+            },
+        )
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            final_url = resp.geturl()
+            if final_url and "news.google.com" not in final_url:
+                return final_url
+    except Exception:
+        pass
 
-def clean_html(text):
-    text = re.sub(r"<[^>]+>", "", text)
-    return re.sub(r"\s+", " ", unescape(text)).strip()
+    # 3. Google News 중간 페이지 오류 방지를 위한 안전 링크 반환
+    return fallback_url
 
-news_list = []
-seen_titles = set()
 
-# 네이버 뉴스 검색 결과에서 개별 뉴스 영역(bx) 단위로 추출
-blocks = re.findall(r'<li class="bx"[^>]*>(.*?)</li>\s*(?=<li class="bx"|</ul>)', html, re.S)
+def main():
+    # '해군' 키워드 한국어 뉴스 RSS (관련도/이슈화 순 상위 4개)
+    rss_url = "https://news.google.com/rss/search?q=%ED%95%B4%EA%B5%B0&hl=ko&gl=KR&ceid=KR:ko"
+    req = urllib.request.Request(
+        rss_url,
+        headers={
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+        },
+    )
+    with urllib.request.urlopen(req, timeout=15) as resp:
+        xml_bytes = resp.read()
 
-for block in blocks:
-    # 기사 제목과 링크 추출 (news_tit 클래스)
-    tit_match = re.search(r'<a[^>]*class="[^"]*news_tit[^"]*"[^>]*href="([^"]+)"[^>]*>(.*?)</a>', block, re.S)
-    if not tit_match:
-        continue
+    root = ET.fromstring(xml_bytes)
+    items = root.findall("./channel/item")[:4]
 
-    link = unescape(tit_match.group(1)).strip()
-    title = clean_html(tit_match.group(2))
+    kst = timezone(timedelta(hours=9))
+    now_kst = datetime.now(kst)
+    today_str = now_kst.strftime("%Y.%m.%d")
 
-    if not title or title in seen_titles:
-        continue
-    seen_titles.add(title)
+    result = []
+    for item in items:
+        raw_title = (item.findtext("title") or "해군 관련 주요 보도").strip()
+        raw_link = (item.findtext("link") or "").strip()
+        raw_pub_date = (item.findtext("pubDate") or "").strip()
+        source = (item.findtext("source") or "주요 언론사").strip()
 
-    # 네이버 뉴스 인링크(n.news.naver.com)가 있으면 우선 사용
-    naver_link_match = re.search(r'href="(https://n\.news\.naver\.com/mnews/article/[^"]+)"', block)
-    if naver_link_match:
-        link = unescape(naver_link_match.group(1)).strip()
+        # 제목 뒤 ' - 언론사명' 제거
+        clean_title = re.sub(r"\s+-\s+[^-]+$", "", raw_title).strip()
+        article_url = resolve_article_url(raw_link, clean_title)
 
-    # 언론사명 추출
-    press_match = re.search(r'class="[^"]*info press[^"]*"[^>]*>(.*?)</a>', block, re.S)
-    press = clean_html(press_match.group(1)).replace("언론사 선정", "").strip() if press_match else "주요 언론사"
+        date_str = today_str
+        if raw_pub_date:
+            try:
+                dt = datetime.strptime(raw_pub_date, "%a, %d %b %Y %H:%M:%S %Z").replace(
+                    tzinfo=timezone.utc
+                ).astimezone(kst)
+                date_str = dt.strftime("%Y.%m.%d %H:%M")
+            except ValueError:
+                pass
 
-    # 본문 요약문 추출
-    dsc_match = re.search(r'class="[^"]*news_dsc[^"]*"[^>]*>(.*?)</div>', block, re.S)
-    summary = clean_html(dsc_match.group(1)) if dsc_match else "클릭하여 기사 원문을 확인하세요."
-    if len(summary) > 95:
-        summary = summary[:92] + "..."
+        result.append(
+            {
+                "meta": f"{source} · {date_str}",
+                "title": clean_title,
+                "link": article_url,
+                "summary": f"{source} 보도 기사입니다. 카드를 클릭하면 해당 기사 원문으로 이동합니다.",
+            }
+        )
 
-    news_list
+    if result:
+        with open("news.json", "w", encoding="utf-8") as f:
+            json.dump(result, f, ensure_ascii=False, indent=2)
+        print(f"[{now_kst.strftime('%Y-%m-%d %H:%M:%S')}] Updated {len(result)} items.")
+
+
+if __name__ == "__main__":
+    main()

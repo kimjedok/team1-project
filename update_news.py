@@ -8,12 +8,10 @@ from datetime import datetime, timedelta, timezone
 
 
 def resolve_article_url(rss_link: str, clean_title: str) -> str:
-    """Google News RSS 링크에서 실제 언론사 원문 URL을 추출하고, 실패 시 안전하게 네이버 해당 기사 검색으로 연결"""
     fallback_url = f"https://search.naver.com/search.naver?where=news&query={urllib.parse.quote(clean_title)}&sort=0"
     if not rss_link:
         return fallback_url
 
-    # 1. Base64 토큰 디코딩으로 실제 언론사 URL 추출 시도
     match = re.search(r"/articles/([A-Za-z0-9\-_]+)", rss_link)
     if match:
         token = match.group(1)
@@ -27,7 +25,6 @@ def resolve_article_url(rss_link: str, clean_title: str) -> str:
         except Exception:
             pass
 
-    # 2. HTTP 리다이렉트 추적 시도
     try:
         req = urllib.request.Request(
             rss_link,
@@ -42,12 +39,10 @@ def resolve_article_url(rss_link: str, clean_title: str) -> str:
     except Exception:
         pass
 
-    # 3. Google News 중간 페이지 오류 방지를 위한 안전 링크 반환
     return fallback_url
 
 
 def main():
-    # '해군' 키워드 한국어 뉴스 RSS (관련도/이슈화 순 상위 4개)
     rss_url = "https://news.google.com/rss/search?q=%ED%95%B4%EA%B5%B0&hl=ko&gl=KR&ceid=KR:ko"
     req = urllib.request.Request(
         rss_url,
@@ -72,7 +67,6 @@ def main():
         raw_pub_date = (item.findtext("pubDate") or "").strip()
         source = (item.findtext("source") or "주요 언론사").strip()
 
-        # 제목 뒤 ' - 언론사명' 제거
         clean_title = re.sub(r"\s+-\s+[^-]+$", "", raw_title).strip()
         article_url = resolve_article_url(raw_link, clean_title)
 

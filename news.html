@@ -26,24 +26,24 @@
 
     <div class="news-container navy-news-grid" id="navy-news-list">
         <div class="news-card">
-            <div class="news-meta">자동 업데이트 대기 · 01</div>
+            <div class="news-meta">자동 업데이트 · 01</div>
             <h3>최신 해군 주요 뉴스를 불러오는 중입니다</h3>
-            <p>매시간 갱신되는 뉴스 데이터를 반영하고 있습니다.</p>
+            <p>1시간마다 갱신되는 뉴스 데이터를 반영하고 있습니다.</p>
         </div>
         <div class="news-card">
-            <div class="news-meta">자동 업데이트 대기 · 02</div>
+            <div class="news-meta">자동 업데이트 · 02</div>
             <h3>최신 해군 주요 뉴스를 불러오는 중입니다</h3>
-            <p>매시간 갱신되는 뉴스 데이터를 반영하고 있습니다.</p>
+            <p>1시간마다 갱신되는 뉴스 데이터를 반영하고 있습니다.</p>
         </div>
         <div class="news-card">
-            <div class="news-meta">자동 업데이트 대기 · 03</div>
+            <div class="news-meta">자동 업데이트 · 03</div>
             <h3>최신 해군 주요 뉴스를 불러오는 중입니다</h3>
-            <p>매시간 갱신되는 뉴스 데이터를 반영하고 있습니다.</p>
+            <p>1시간마다 갱신되는 뉴스 데이터를 반영하고 있습니다.</p>
         </div>
         <div class="news-card">
-            <div class="news-meta">자동 업데이트 대기 · 04</div>
+            <div class="news-meta">자동 업데이트 · 04</div>
             <h3>최신 해군 주요 뉴스를 불러오는 중입니다</h3>
-            <p>매시간 갱신되는 뉴스 데이터를 반영하고 있습니다.</p>
+            <p>1시간마다 갱신되는 뉴스 데이터를 반영하고 있습니다.</p>
         </div>
     </div>
 
@@ -93,13 +93,20 @@
             }
         }
 
-        fetch("./news.json?t=" + Date.now(), { cache: "no-store" })
-            .then(function (res) {
-                if (!res.ok) throw new Error("HTTP " + res.status);
-                return res.json();
-            })
-            .then(renderNews)
-            .catch(function () {
+        // 현재 페이지 기준 상대 경로와 루트 경로를 순서대로 시도
+        var baseDir = window.location.pathname.replace(/[^/]*$/, "");
+        var repoRootMatch = window.location.pathname.match(/^\/[^/]+\//);
+        var repoRoot = repoRootMatch ? repoRootMatch[0] : "/";
+
+        var candidates = [
+            "./news.json",
+            baseDir + "news.json",
+            repoRoot + "news.json",
+            "/news.json"
+        ];
+
+        function tryFetch(index) {
+            if (index >= candidates.length) {
                 var container = document.getElementById("navy-news-list");
                 if (container) {
                     container.innerHTML =
@@ -109,6 +116,26 @@
                         '<p>하단 버튼을 통해 네이버 해군 뉴스를 바로 확인하실 수 있습니다.</p>' +
                         '</div>';
                 }
-            });
+                return;
+            }
+
+            var url = candidates[index] + "?v=" + Date.now();
+            fetch(url, { cache: "no-store" })
+                .then(function (res) {
+                    if (!res.ok) throw new Error("HTTP " + res.status);
+                    return res.json();
+                })
+                .then(function (data) {
+                    if (!Array.isArray(data) || data.length === 0) {
+                        throw new Error("Empty data");
+                    }
+                    renderNews(data);
+                })
+                .catch(function () {
+                    tryFetch(index + 1);
+                });
+        }
+
+        tryFetch(0);
     })();
 </script>

@@ -2,8 +2,8 @@ name: Update Hourly Navy News
 
 on:
   schedule:
-    - cron: "0 * * * *" # 매시 정각(1시간마다) 자동 실행
-  workflow_dispatch: # Actions 탭에서 수동 즉시 실행 허용
+    - cron: "0 * * * *"
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -18,7 +18,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.12"
 
       - name: Run update_news.py
         run: python update_news.py

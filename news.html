@@ -1,22 +1,57 @@
+<style>
+    .navy-news-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+
+    @media (max-width: 768px) {
+        .navy-news-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .navy-news-card-link {
+        display: block;
+        text-decoration: none;
+        color: inherit;
+    }
+</style>
+
 <div class="content-container">
-    <div class="section-header"><div class="eng-title">03. Navy News</div><h2>해군 관련 뉴스</h2></div>
-    <div class="news-container">
+    <div class="section-header">
+        <div class="eng-title">03. Navy News</div>
+        <h2>해군 관련 뉴스</h2>
+    </div>
+
+    <div class="news-container navy-news-grid" id="navy-news-list">
         <div class="news-card">
-            <div class="news-meta">해상 안보 · 국제 동향</div>
-            <h3>호르무즈 해협 등 주요 해상 교통로 및 글로벌 해군 작전 동향</h3>
-            <p>국제 해상 물류 핵심 요충지의 기뢰·선박 안전 이슈 및 각국 해군의 해상 작전 현황 관련 주요 보도입니다.</p>
+            <div class="news-meta">자동 업데이트 · 01</div>
+            <h3>최신 해군 주요 뉴스를 불러오는 중입니다</h3>
+            <p>1시간마다 갱신되는 뉴스 데이터를 반영하고 있습니다.</p>
         </div>
         <div class="news-card">
-            <div class="news-meta">전력 증강 · 방위산업</div>
-            <h3>차세대 이지스 구축함 및 한국형 함정 건조·인도 소식</h3>
-            <p>정조대왕급 구축함, 충남급 호위함, 도산안창호급 잠수함 등 해군 첨단 전력화 추진 현황을 확인하세요.</p>
+            <div class="news-meta">자동 업데이트 · 02</div>
+            <h3>최신 해군 주요 뉴스를 불러오는 중입니다</h3>
+            <p>1시간마다 갱신되는 뉴스 데이터를 반영하고 있습니다.</p>
+        </div>
+        <div class="news-card">
+            <div class="news-meta">자동 업데이트 · 03</div>
+            <h3>최신 해군 주요 뉴스를 불러오는 중입니다</h3>
+            <p>1시간마다 갱신되는 뉴스 데이터를 반영하고 있습니다.</p>
+        </div>
+        <div class="news-card">
+            <div class="news-meta">자동 업데이트 · 04</div>
+            <h3>최신 해군 주요 뉴스를 불러오는 중입니다</h3>
+            <p>1시간마다 갱신되는 뉴스 데이터를 반영하고 있습니다.</p>
         </div>
     </div>
+
     <div class="news-banner">
         <div class="news-banner-text">
-            <h4>실시간 해군 최신 뉴스 모아보기</h4>
-            <p>네이버 뉴스 검색 결과에서 '해군' 관련 최신 기사를 실시간으로 확인하실 수 있습니다.</p>
+            <h4>실시간 해군 관련 주요 기사 더 알아보기</h4>
+            <p>네이버 뉴스 검색 결과에서 '해군' 관련 주요 기사를 관련도순으로 확인하실 수 있습니다.</p>
         </div>
-        <a href="https://m.search.naver.com/search.naver?ssc=tab.m_news.all&query=%ED%95%B4%EA%B5%B0&sm=mtb_clk.jou&sort=1&photo=0&field=0&pd=0&ds=2026.11.13&de=2026.11.13&docid=&qdt=0&related=0&mynews=1&office_type=1&office_section_code=1&news_office_checked=1052&nso=so%3Add%2Cp%3Aall&is_sug_officeid=0&office_category=0&service_area=0" target="_blank" rel="noopener noreferrer" class="btn-primary">네이버 해군 뉴스 바로가기 →</a>
+        <a href="https://search.naver.com/search.naver?where=news&query=%ED%95%B4%EA%B5%B0&sort=0" target="_blank" rel="noopener noreferrer" class="btn-primary">네이버 해군 뉴스 바로가기 →</a>
     </div>
 </div>

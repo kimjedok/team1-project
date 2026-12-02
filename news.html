@@ -1,141 +1,138 @@
-<style>
-    .navy-news-grid {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 20px;
-    }
-
-    @media (max-width: 768px) {
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>해군 관련 뉴스</title>
+    <style>
         .navy-news-grid {
-            grid-template-columns: 1fr;
-        }
-    }
-
-    .navy-news-card-link {
-        display: block;
-        text-decoration: none;
-        color: inherit;
-    }
-</style>
-
-<div class="content-container">
-    <div class="section-header">
-        <div class="eng-title">03. Navy News</div>
-        <h2>해군 관련 뉴스</h2>
-    </div>
-
-    <div class="news-container navy-news-grid" id="navy-news-list">
-        <div class="news-card">
-            <div class="news-meta">자동 업데이트 · 01</div>
-            <h3>최신 해군 주요 뉴스를 불러오는 중입니다</h3>
-            <p>1시간마다 갱신되는 뉴스 데이터를 반영하고 있습니다.</p>
-        </div>
-        <div class="news-card">
-            <div class="news-meta">자동 업데이트 · 02</div>
-            <h3>최신 해군 주요 뉴스를 불러오는 중입니다</h3>
-            <p>1시간마다 갱신되는 뉴스 데이터를 반영하고 있습니다.</p>
-        </div>
-        <div class="news-card">
-            <div class="news-meta">자동 업데이트 · 03</div>
-            <h3>최신 해군 주요 뉴스를 불러오는 중입니다</h3>
-            <p>1시간마다 갱신되는 뉴스 데이터를 반영하고 있습니다.</p>
-        </div>
-        <div class="news-card">
-            <div class="news-meta">자동 업데이트 · 04</div>
-            <h3>최신 해군 주요 뉴스를 불러오는 중입니다</h3>
-            <p>1시간마다 갱신되는 뉴스 데이터를 반영하고 있습니다.</p>
-        </div>
-    </div>
-
-    <div class="news-banner">
-        <div class="news-banner-text">
-            <h4>실시간 해군 관련 주요 기사 더 알아보기</h4>
-            <p>네이버 뉴스 검색 결과에서 '해군' 관련 주요 기사를 관련도순으로 확인하실 수 있습니다.</p>
-        </div>
-        <a href="https://search.naver.com/search.naver?where=news&query=%ED%95%B4%EA%B5%B0&sort=0" target="_blank" rel="noopener noreferrer" class="btn-primary">네이버 해군 뉴스 바로가기 →</a>
-    </div>
-</div>
-
-<script>
-    (function () {
-        function escapeHtml(str) {
-            return String(str)
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;")
-                .replace(/'/g, "&#39;");
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
         }
 
-        function renderNews(data) {
-            if (!Array.isArray(data) || data.length === 0) return;
-            var container = document.getElementById("navy-news-list");
-            if (!container) return;
-
-            var items = data.slice(0, 4);
-            var html = "";
-
-            for (var i = 0; i < items.length; i++) {
-                var item = items[i] || {};
-                if (!item.link || !item.title) continue;
-
-                html += '<a href="' + escapeHtml(item.link) + '" target="_blank" rel="noopener noreferrer" class="navy-news-card-link">' +
-                    '<div class="news-card">' +
-                    '<div class="news-meta">' + escapeHtml(item.meta || "해군 주요 뉴스") + '</div>' +
-                    '<h3>' + escapeHtml(item.title) + '</h3>' +
-                    '<p>' + escapeHtml(item.summary || "클릭하여 기사 원문을 확인하세요.") + '</p>' +
-                    '</div>' +
-                    '</a>';
-            }
-
-            if (html) {
-                container.innerHTML = html;
+        @media (max-width: 768px) {
+            .navy-news-grid {
+                grid-template-columns: 1fr;
             }
         }
 
-        // 현재 페이지 기준 상대 경로와 루트 경로를 순서대로 시도
-        var baseDir = window.location.pathname.replace(/[^/]*$/, "");
-        var repoRootMatch = window.location.pathname.match(/^\/[^/]+\//);
-        var repoRoot = repoRootMatch ? repoRootMatch[0] : "/";
+        .navy-news-card-link {
+            display: block;
+            text-decoration: none;
+            color: inherit;
+        }
+    </style>
+</head>
+<body>
+    <div class="content-container" id="navy-news-section">
+        <div class="section-header">
+            <div class="eng-title">03. Navy News</div>
+            <h2>해군 관련 뉴스</h2>
+        </div>
 
-        var candidates = [
-            "./news.json",
-            baseDir + "news.json",
-            repoRoot + "news.json",
-            "/news.json"
-        ];
+        <div class="news-container navy-news-grid" id="navy-news-list">
+            <div class="news-card">
+                <div class="news-meta">자동 업데이트 · 01</div>
+                <h3>최신 해군 주요 뉴스를 불러오는 중입니다</h3>
+                <p>1시간마다 갱신되는 뉴스 데이터를 반영하고 있습니다.</p>
+            </div>
+            <div class="news-card">
+                <div class="news-meta">자동 업데이트 · 02</div>
+                <h3>최신 해군 주요 뉴스를 불러오는 중입니다</h3>
+                <p>1시간마다 갱신되는 뉴스 데이터를 반영하고 있습니다.</p>
+            </div>
+            <div class="news-card">
+                <div class="news-meta">자동 업데이트 · 03</div>
+                <h3>최신 해군 주요 뉴스를 불러오는 중입니다</h3>
+                <p>1시간마다 갱신되는 뉴스 데이터를 반영하고 있습니다.</p>
+            </div>
+            <div class="news-card">
+                <div class="news-meta">자동 업데이트 · 04</div>
+                <h3>최신 해군 주요 뉴스를 불러오는 중입니다</h3>
+                <p>1시간마다 갱신되는 뉴스 데이터를 반영하고 있습니다.</p>
+            </div>
+        </div>
 
-        function tryFetch(index) {
-            if (index >= candidates.length) {
-                var container = document.getElementById("navy-news-list");
-                if (container) {
-                    container.innerHTML =
-                        '<div class="news-card">' +
-                        '<div class="news-meta">안내</div>' +
-                        '<h3>최신 뉴스를 불러오지 못했습니다</h3>' +
-                        '<p>하단 버튼을 통해 네이버 해군 뉴스를 바로 확인하실 수 있습니다.</p>' +
-                        '</div>';
+        <div class="news-banner">
+            <div class="news-banner-text">
+                <h4>실시간 해군 관련 주요 기사 더 알아보기</h4>
+                <p>네이버 뉴스 검색 결과에서 '해군' 관련 주요 기사를 관련도순으로 확인하실 수 있습니다.</p>
+            </div>
+            <a href="https://search.naver.com/search.naver?where=news&query=%ED%95%B4%EA%B5%B0&sort=0" target="_blank" rel="noopener noreferrer" class="btn-primary">네이버 해군 뉴스 바로가기 →</a>
+        </div>
+    </div>
+
+    <!-- 이미지 onerror 트릭을 이용해 innerHTML로 삽입될 때도 스크립트가 강제 실행되도록 처리 -->
+    <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+         alt="" style="display:none;"
+         onerror="(function(){
+            if (window.__navyNewsLoaded) return;
+            window.__navyNewsLoaded = true;
+
+            function escapeHtml(str) {
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/&quot;/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function renderNews(data) {
+                var container = document.getElementById('navy-news-list');
+                if (!container || !Array.isArray(data) || data.length === 0) return;
+
+                var items = data.slice(0, 4);
+                var html = '';
+
+                for (var i = 0; i < items.length; i++) {
+                    var item = items[i] || {};
+                    if (!item.link || !item.title) continue;
+
+                    html += '<a href=\'' + escapeHtml(item.link) + '\' target=\'_blank\' rel=\'noopener noreferrer\' class=\'navy-news-card-link\'>' +
+                        '<div class=\'news-card\'>' +
+                        '<div class=\'news-meta\'>' + escapeHtml(item.meta || '해군 주요 뉴스') + '</div>' +
+                        '<h3>' + escapeHtml(item.title) + '</h3>' +
+                        '<p>' + escapeHtml(item.summary || '클릭하여 기사 원문을 확인하세요.') + '</p>' +
+                        '</div>' +
+                        '</a>';
                 }
-                return;
+
+                if (html) {
+                    container.innerHTML = html;
+                }
             }
 
-            var url = candidates[index] + "?v=" + Date.now();
-            fetch(url, { cache: "no-store" })
-                .then(function (res) {
-                    if (!res.ok) throw new Error("HTTP " + res.status);
-                    return res.json();
-                })
-                .then(function (data) {
-                    if (!Array.isArray(data) || data.length === 0) {
-                        throw new Error("Empty data");
-                    }
-                    renderNews(data);
-                })
-                .catch(function () {
-                    tryFetch(index + 1);
-                });
-        }
+            var baseDir = window.location.pathname.replace(/[^/]*$/, '');
+            var repoMatch = window.location.pathname.match(/^\/[^/]+\//);
+            var repoRoot = repoMatch ? repoMatch[0] : '/';
+            var paths = ['./news.json', baseDir + 'news.json', repoRoot + 'news.json', '/news.json'];
 
-        tryFetch(0);
-    })();
-</script>
+            function loadNext(idx) {
+                if (idx >= paths.length) {
+                    var c = document.getElementById('navy-news-list');
+                    if (c) {
+                        c.innerHTML = '<div class=\'news-card\'><div class=\'news-meta\'>안내</div><h3>뉴스 데이터를 불러오지 못했습니다</h3><p>하단 버튼을 통해 네이버 해군 뉴스를 확인하세요.</p></div>';
+                    }
+                    return;
+                }
+
+                fetch(paths[idx] + '?t=' + Date.now(), { cache: 'no-store' })
+                    .then(function(r) {
+                        if (!r.ok) throw new Error('HTTP ' + r.status);
+                        return r.json();
+                    })
+                    .then(function(data) {
+                        if (!Array.isArray(data) || data.length === 0) throw new Error('Empty');
+                        renderNews(data);
+                    })
+                    .catch(function() {
+                        loadNext(idx + 1);
+                    });
+            }
+
+            loadNext(0);
+         })();" />
+</body>
+</html>

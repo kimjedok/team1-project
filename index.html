@@ -462,8 +462,70 @@
             });
         }
 
-        document.addEventListener('DOMContentLoaded', async () => {
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function renderNewsCards(data) {
+            const container = document.getElementById("navy-news-list");
+            if (!container || !Array.isArray(data) || data.length === 0) return;
+
+            const items = data.slice(0, 4);
+            let html = "";
+
+            for (let i = 0; i < items.length; i++) {
+                const item = items[i] || {};
+                if (!item.link || !item.title) continue;
+
+                html += '<a href="' + escapeHtml(item.link) + '" target="_blank" rel="noopener noreferrer" class="navy-news-card-link">' +
+                    '<div class="news-card">' +
+                    '<div class="news-meta">' + escapeHtml(item.meta || "해군 주요 뉴스") + '</div>' +
+                    '<h3>' + escapeHtml(item.title) + '</h3>' +
+                    '<p>' + escapeHtml(item.summary || "클릭하여 기사 원문을 확인하세요.") + '</p>' +
+                    '</div>' +
+                    '</a>';
+            }
+
+            if (html) {
+                container.innerHTML = html;
+            }
+        }
+
+        async function loadNavyNews() {
+            const container = document.getElementById("navy-news-list");
+            if (!container) return;
+
+            const paths = ["./news.json", "news.json", "/team1-project/news.json", "/news.json"];
+            for (const basePath of paths) {
+                try {
+                    const res = await fetch(`${basePath}?t=${Date.now()}`, { cache: "no-store" });
+                    if (!res.ok) continue;
+                    const data = await res.json();
+                    if (Array.isArray(data) && data.length > 0) {
+                        renderNewsCards(data);
+                        return;
+                    }
+                } catch (_) {
+                    // 다음 경로 시도
+                }
+            }
+
+            container.innerHTML =
+                '<div class="news-card">' +
+                '<div class="news-meta">안내</div>' +
+                '<h3>최신 뉴스를 불러오지 못했습니다</h3>' +
+                '<p>하단 버튼을 통해 네이버 해군 뉴스를 바로 확인하실 수 있습니다.</p>' +
+                '</div>';
+        }
+
+        document.addEventListener("DOMContentLoaded", async () => {
             await loadPartFiles();
+            await loadNavyNews();
             initYouTubePlayers();
         });
     </script>
